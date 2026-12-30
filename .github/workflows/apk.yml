@@ -6,8 +6,8 @@ on:
 permissions:
   contents: write
 env:
-  APP_NAME: "Aplikasiku"
-  APP_ID: "com.aplikasiku.app"
+  APP_NAME: "CodeGPT"
+  APP_ID: "com.codegpt.app"
 jobs:
   apk:
     runs-on: ubuntu-24.04
