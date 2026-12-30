@@ -39,7 +39,17 @@ pre{overflow:auto;max-height:340px;padding:11px;background:#000;border:1px solid
 #imgThumb{width:38px;height:38px;object-fit:cover;border-radius:6px}
 #imgName{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .wrap{position:relative}
-#prompt{display:block;width:100%;height:76px;resize:none;padding-left:56px}
+#prompt{display:block;width:100%;height:104px;resize:none;padding-bottom:52px}
+#modelBtn{position:absolute;left:60px;bottom:7px;font:12px monospace;border-color:var(--g);color:var(--g)}
+#sheet{display:none;position:fixed;inset:0;z-index:30;justify-content:flex-end;background:#000b}
+#sheet.show{display:flex}
+#sheet>div{width:min(86%,340px);height:100%;overflow-y:auto;padding:14px;background:#000;border-left:1px solid var(--g)}
+.opt{display:block;width:100%;margin-bottom:8px;text-align:left}
+.opt small{display:block;color:var(--mut)}
+.opt.on{border-color:var(--g);background:#07261a;box-shadow:0 0 10px #00ff6a66}
+.file{display:flex;align-items:center;gap:10px;margin:8px 0;padding:9px 10px;border:1px solid var(--g);border-radius:10px;background:#000}
+.file span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.social a{display:block;margin-top:6px;padding:9px 12px;color:var(--g);border:1px solid var(--line);border-radius:8px;text-decoration:none}
 #galleryBtn{position:absolute;left:7px;bottom:7px;padding:7px 9px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:7px}
 .primary:disabled{opacity:.5}
@@ -70,7 +80,7 @@ details{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 @keyframes dots{25%{content:"."}50%{content:".."}75%{content:"..."}}
 </style>
 </head>
-<>
+<body>
 <div class="app">
 <header><button id="menuBtn" aria-label="Menu">☰</button><div class="logo">CODEGPT_</div><div id="status">● READY</div><button class="av" id="avatar" aria-label="Akun"></button></header>
 <nav>
@@ -81,7 +91,7 @@ details{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
  <div id="chatList"></div>
  <div class="composer">
   <div id="imgBar"><img id="imgThumb" alt=""><span id="imgName" class="muted"></span><button id="removeImage">Hapus</button></div>
-  <div class="wrap"><textarea id="prompt" placeholder="Tulis pesan atau perintah coding..."></textarea><button id="galleryBtn" aria-label="Kirim gambar">🖼️</button></div>
+  <div class="wrap"><textarea id="prompt" placeholder="Tulis pesan atau perintah coding..."></textarea><button id="galleryBtn" aria-label="Kirim gambar">🖼️</button><button id="modelBtn"></button></div>
   <input type="file" id="galleryInput" accept="image/*" hidden>
   <div class="row"><span class="muted">Enter kirim · Shift+Enter baris baru</span><button class="primary" id="sendBtn">Kirim ➤</button></div>
  </div>
@@ -97,7 +107,6 @@ details{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 <section class="page scroll" id="page-settings">
  <div class="box"><h3>Mode AI</h3>
   <label>Mode koneksi</label><select id="mode"><option value="keyless">Keyless Gratis</option><option value="apikey">API Key</option></select>
-  <label><input type="checkbox" id="think"> Mode berpikir mendalam (apiaikeyfree, lebih lambat)</label>
  </div>
  <div class="box" id="keylessBox"><h3>Keyless API</h3>
   <label>Server</label><select id="keylessProvider"><option value="ai">apiaikeyfree.com</option><option value="llm">apillmfree.com</option><option value="custom">Custom</option></select>
@@ -150,15 +159,17 @@ details{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
  <button id="menuPrompt">⚙️ Prompt</button>
  <div class="muted">Riwayat chat</div>
  <div id="chatNav"></div>
+ <div class="social"><div class="muted">Sosial Owner · lapor bug</div><a href="https://wa.me/601162221034" target="_blank" rel="noopener">💬 WhatsApp</a><a href="https://www.tiktok.com/@jumpboat394" target="_blank" rel="noopener">🎵 TikTok @jumpboat394</a></div>
 </div></div>
 <div class="modal" id="promptModal"><div class="box"><h3>Prompt</h3><p class="muted">Atur sifat dan cara jawab CodeGPT. Aturan utama tetap berlaku.</p><textarea id="userPrompt" class="full" rows="8" maxlength="2000" placeholder="Contoh: jawab pakai lu-gw, agak humoris, kodenya kasih komentar."></textarea><button class="full primary" id="savePrompt">Simpan</button><button class="full" id="closePrompt">Tutup</button></div></div>
+<div id="sheet"><div><h3>Model</h3><div id="modelOpts"></div><h3>Upaya</h3><div id="effortOpts"></div><p class="muted">Gratis di server keyless. Makin tinggi upaya, makin lambat dan boros kuota.</p></div></div>
 <div id="toast"></div>
 <script>
 "use strict";
 try{localStorage.getItem("x")}catch(e){const m={};Object.defineProperty(window,"localStorage",{value:{getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}})}
 
 const $=id=>document.getElementById(id);
-const CHAT="codegpt_v13_chat",PROJECT="codegpt_v13_project",SETTINGS="codegpt_v13_settings",USER="codegpt_user",SESSION="codegpt_session",TRASH="codegpt_trash",CHATS="codegpt_chats",ACTIVE="codegpt_active",PROMPT="codegpt_prompt";
+const CHAT="codegpt_v13_chat",PROJECT="codegpt_v13_project",SETTINGS="codegpt_v13_settings",USER="codegpt_user",SESSION="codegpt_session",TRASH="codegpt_trash",CHATS="codegpt_chats",ACTIVE="codegpt_active",PROMPT="codegpt_prompt",PICK="codegpt_pick";
 const KEYLESS={ai:"https://api.apiaikeyfree.com/v1",llm:"https://api.apillmfree.com/v1",custom:""};
 const PRESETS={groq:["https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],cerebras:["https://api.cerebras.ai/v1","llama-3.3-70b"],openrouter:["https://openrouter.ai/api/v1","openrouter/free"],custom:["",""]};
 const FIELDS=["mode","keylessUrl","keylessModel","provider","apiUrl","apiModel"];
@@ -177,9 +188,23 @@ Aturan:
 - Mengubah project lama: pertahankan semua fitur.
 - Kalau terlalu ambigu sampai bisa salah total, tanya satu hal singkat.
 - Jangan mengaku sudah menguji kode.
-- Tolak sopan permintaan yang merugikan orang lain (malware, pencurian akun).`;
+- Tolak sopan permintaan yang merugikan orang lain (malware, pencurian akun).
+- Diminta file: beri isi lengkap dalam satu blok kode sesuai jenisnya (html, svg, lua, js, txt, dll). Aplikasi otomatis menjadikannya file yang bisa diunduh.
+- Diminta gambar: buat satu blok svg lengkap dengan viewBox. Aplikasi mengubahnya jadi PNG.`;
 
-let chats=[],chatId=0,chat=[],busy=false,image=null,toastTimer;
+const MODELS={
+ "1.0":["Cepat dan santai, buat proyek harian sederhana","Jawab langsung dan sederhana, tanpa ceramah atau peringatan yang tidak perlu. Cukup fitur yang diminta."],
+ "2.0":["Ramah dan suka muji, buat proyek sedang","Ramah, semangat, dan apresiatif pada ide pengguna, tetapi tetap jujur soal bug, risiko, dan kelemahan. Perhatikan hitungan dan detail."],
+ "3.0":["Paling teliti, buat game detail dan website besar","Rancang matang untuk jangka panjang, hitung logika dan angka dengan cermat, setia pada maksud pengguna, dan tambahkan detail pelengkap yang wajar walau tidak diminta (kontrol sentuh, menu, skor, animasi, penanganan error)."]
+};
+const EFFORTS={
+ rendah:{label:"Rendah",info:"Paling cepat dan hemat, detail minim",max:4000,room:4000,hint:"Buat seringkas mungkin."},
+ sedang:{label:"Sedang",info:"Seimbang",max:7000,room:10000,hint:""},
+ tinggi:{label:"Tinggi",info:"Berpikir dulu, lebih detail, lebih lambat",max:10000,room:14000,think:true,hint:"Kerjakan detailnya dan periksa ulang."},
+ extra:{label:"Extra",info:"Tinggi + dipoles ulang. Paling lambat dan boros",max:12000,room:14000,think:true,review:true,hint:"Usaha maksimal: lengkap, rapi, dan dipoles."}
+};
+
+let pick,chats=[],chatId=0,chat=[],busy=false,image=null,toastTimer;
 
 function notify(t){$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",2800)}
 const setStatus=t=>$("status").textContent="● "+t;
@@ -206,7 +231,9 @@ function render(parent,content){
  String(content).split(/(```[\s\S]*?```)/g).forEach(p=>{
   if(p.length>5&&p.startsWith("```")&&p.endsWith("```")){
    const code=p.slice(3,-3).replace(/^[\w-]*\r?\n/,""),b=el("button","","📋 Salin kode");
-   b.onclick=()=>copyText(code);parent.append(b,el("pre","",code));
+   b.onclick=()=>copyText(code);
+   const lang=(p.match(/^```([\w-]*)/)[1]||"").toLowerCase(),svg=code.trimStart().startsWith("<svg");
+   parent.append(fileCard(lang,code),b);if(!svg)parent.append(el("pre","",code));
   }else if(p.trim()){
    const d=el("div","text");
    d.innerHTML=p.trim().replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]).replace(/\*\*(.*?)\*\*/g,"<b>$1</b>");
@@ -285,15 +312,15 @@ async function api(c,path,body,time=240000,onText=()=>{}){
 }
 
 async function requestAI(onText){
- const c=config(),strong=c.url.includes("apiaikeyfree"),last=chat[chat.length-1];
+ const c=config(),strong=c.url.includes("apiaikeyfree"),last=chat[chat.length-1],eff=EFFORTS[pick.e];
  const u=load(USER,null),custom=localStorage.getItem(PROMPT);
- let system=SYSTEM_PROMPT;
+ let system=SYSTEM_PROMPT+`\n\nKamu sekarang CodeGPT ${pick.m}. ${MODELS[pick.m][1]} ${eff.hint}`;
  if(u?.name)system+=`\n\nNama pengguna (dari akun): ${JSON.stringify(u.name)}. Sebut namanya sesekali secara wajar.`;
  if(custom)system+=`\n\nPengaturan dari pengguna untuk sifat dan gaya jawab. Ikuti, tapi aturan utama di atas tetap menang kalau bertentangan:\n${custom}`;
  const messages=[{role:"system",content:system}];
  const project=$("codeEditor").value.trim();
  if(project)messages.push({role:"system",content:"Project pengguna saat ini, pertahankan fiturnya:\n"+project.slice(0,30000)});
- let room=12000;const past=[];
+ let room=eff.room;const past=[];
  for(const m of chat.slice(0,-1).reverse()){
   if(room<=0||past.length>=8)break;
   if(m.error)continue;
@@ -305,8 +332,8 @@ async function requestAI(onText){
  if(last.image&&strong)notify("free-ai gak bisa lihat gambar, cuma info ukuran dan warna.");
  const user={role:"user",content:last.image&&!strong?[{type:"text",text},{type:"image_url",image_url:{url:last.image}}]:blind};
  messages.push(...past,user);
- const body={model:c.model,messages,temperature:.35,max_tokens:strong?10000:4000,stream:true};
- if(strong&&$("think").checked)body.reasoning=true;
+ const body={model:c.model,messages,temperature:.35,max_tokens:strong?eff.max:Math.min(eff.max,4000),stream:true};
+ if(strong&&eff.think)body.reasoning=true;
  let answer="";
  for(let i=0;i<3;i++){
   let d;
@@ -324,9 +351,16 @@ async function requestAI(onText){
  }
  answer=answer.replace(/<think>[\s\S]*?<\/think>/gi,"").trim();
  if(!answer)throw Error("Jawaban API kosong.");
+ if(eff.review&&answer.includes("```")){
+  setStatus("MEMOLES");
+  try{
+   const d=await api(c,"/chat/completions",{...body,messages:[{role:"system",content:system},{role:"user",content:blind},{role:"assistant",content:answer},{role:"user",content:"Periksa ulang: cari bug, bagian yang kurang, dan yang bisa disempurnakan. Kirim versi final LENGKAP dengan format yang sama."}]},240000,onText);
+   const ch=d?.choices?.[0],v=(ch?.message?.content||"").replace(/<think>[\s\S]*?<\/think>/gi,"").trim();
+   if(ch?.finish_reason!=="length"&&v.includes("```")&&v.split("```").length%2)answer=v;
+  }catch{notify("Tahap poles gagal, pakai hasil pertama.")}
+ }
  return answer;
-}
-/* ===== GAMBAR ===== */
+}/* ===== GAMBAR ===== */
 function colorName(r,g,b){
  const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
  if(hi<40)return"hitam";if(lo>220)return"putih";if(hi-lo<22)return"abu-abu";
@@ -489,8 +523,7 @@ on("copyEditor",()=>$("codeEditor").value.trim()?copyText($("codeEditor").value)
 on("runCode",()=>switchPage("preview"));
 on("downloadCode",()=>{
  const code=$("codeEditor").value;if(!code.trim())return notify("Editor masih kosong.");
- const a=el("a");a.href=URL.createObjectURL(new Blob([code],{type:"text/html"}));a.download="CodeGPT_Project.html";
- document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+ saveFile("CodeGPT_Project.html",new Blob([code],{type:"text/html"}));
 });
 on("clearEditor",()=>{if(confirm("Hapus kode di Editor?"))setProject("")});
 on("clearProject",()=>{if(confirm("Hapus seluruh project?")){setProject("");notify("Project dihapus.")}});
@@ -521,7 +554,7 @@ on("resetAcc",()=>{
 $("mode").onchange=toggleMode;
 $("provider").onchange=()=>{[$("apiUrl").value,$("apiModel").value]=PRESETS[$("provider").value]};
 $("keylessProvider").onchange=()=>{const p=$("keylessProvider").value;$("keylessUrl").value=KEYLESS[p];$("keylessModel").value=p==="custom"?"":"free-ai";$("modelList").hidden=true};
-on("saveSettings",()=>{const s={deep:$("think").checked};FIELDS.forEach(k=>s[k]=$(k).value.trim());if(store(SETTINGS,s))notify("Pengaturan disimpan.")});
+on("saveSettings",()=>{const s={};FIELDS.forEach(k=>s[k]=$(k).value.trim());if(store(SETTINGS,s))notify("Pengaturan disimpan.")});
 on("loadModels",async()=>{
  try{
   const d=await api(config(),"/models",null,30000),ids=(d.data||[]).map(m=>m.id);
@@ -565,10 +598,57 @@ on("savePass",async()=>{
  if(store(USER,{...u,salt,hash:await hash(salt+"\n"+pass),passAt:Date.now()})){["oldPass","newPass","newPass2"].forEach(i=>$(i).value="");notify("Password diganti.")}
 });
 
+/* ===== FILE ===== */
+function saveFile(name,blob){
+ if(window.Android){const r=new FileReader();r.onload=()=>Android.saveFile(name,blob.type,r.result.split(",")[1]);r.readAsDataURL(blob);return}
+ const a=el("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1500);notify("Download "+name);
+}
+function svgImage(code){
+ if(!/xmlns=/.test(code))code=code.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');
+ const d=new DOMParser().parseFromString(code,"image/svg+xml"),r=d.documentElement;
+ if(r.tagName!=="svg"||d.querySelector("parsererror"))return null;
+ const vb=(r.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number);
+ const w=vb[2]||parseFloat(r.getAttribute("width"))||512,h=vb[3]||parseFloat(r.getAttribute("height"))||512,k=1024/Math.max(w,h);
+ if(!vb[2])r.setAttribute("viewBox",`0 0 ${w} ${h}`);
+ r.setAttribute("width",Math.round(w*k));r.setAttribute("height",Math.round(h*k));
+ return{w:Math.round(w*k),h:Math.round(h*k),url:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(d))};
+}
+function toPng(img,name){
+ const i=new Image();
+ i.onload=()=>{const c=el("canvas");c.width=img.w;c.height=img.h;c.getContext("2d").drawImage(i,0,0,img.w,img.h);c.toBlob(b=>b?saveFile(name,b):notify("Gagal bikin PNG."),"image/png")};
+ i.onerror=()=>notify("Gambarnya rusak, minta dibuat ulang.");i.src=img.url;
+}
+function fileCard(lang,code){
+ const box=el("div"),row=el("div","file"),get=el("button","primary","⬇");
+ const img=code.trimStart().startsWith("<svg")&&svgImage(code.trim());
+ let name="codegpt-gambar.png";
+ if(img){const i=el("img");i.src=img.url;box.append(i);get.onclick=()=>toPng(img,name)}
+ else{
+  const ext={html:"html",javascript:"js",js:"js",css:"css",lua:"lua",luau:"luau",python:"py",py:"py",json:"json",java:"java",xml:"xml",svg:"svg",md:"md"}[lang]||"txt";
+  const title=ext==="html"&&code.match(/<title>([^<]+)<\/title>/i)?.[1];
+  name=((title||"codegpt").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"codegpt")+"."+ext;
+  get.onclick=()=>saveFile(name,new Blob([code],{type:ext==="html"?"text/html":"application/octet-stream"}));
+ }
+ get.setAttribute("aria-label","Download "+name);
+ row.append(el("span","","📄 "+name),get);box.append(row);return box;
+}
+
+/* ===== MODEL & UPAYA ===== */
+function paintPick(){
+ $("modelBtn").textContent=`⚡ ${pick.m} · ${EFFORTS[pick.e].label}`;
+ const opt=(title,info,sel,set)=>{const b=el("button","opt"+(sel?" on":""),title);b.append(el("small","",info));b.onclick=()=>{set();store(PICK,pick);paintPick()};return b};
+ $("modelOpts").replaceChildren(...Object.entries(MODELS).map(([k,v])=>opt("CodeGPT "+k,v[0],pick.m===k,()=>pick.m=k)));
+ $("effortOpts").replaceChildren(...Object.entries(EFFORTS).map(([k,v])=>opt(v.label,v.info,pick.e===k,()=>pick.e=k)));
+}
+on("modelBtn",()=>show("sheet"));
+on("sheet",e=>{if(e.target.id==="sheet")show("sheet",false)});
+
 /* ===== START ===== */
 (function init(){
- const s={mode:"keyless",keylessUrl:KEYLESS.ai,keylessModel:"free-ai",provider:"groq",apiUrl:PRESETS.groq[0],apiModel:PRESETS.groq[1],deep:false,...load(SETTINGS,{})};
- FIELDS.forEach(k=>$(k).value=s[k]);$("think").checked=s.deep;
+ pick={m:"3.0",e:"sedang",...load(PICK,{})};paintPick();
+ const s={mode:"keyless",keylessUrl:KEYLESS.ai,keylessModel:"free-ai",provider:"groq",apiUrl:PRESETS.groq[0],apiModel:PRESETS.groq[1],...load(SETTINGS,{})};
+ FIELDS.forEach(k=>$(k).value=s[k]);
  $("keylessProvider").value=s.keylessUrl===KEYLESS.ai?"ai":s.keylessUrl===KEYLESS.llm?"llm":"custom";
  toggleMode();
  let saved=load(CHATS,null);
@@ -587,3 +667,4 @@ on("savePass",async()=>{
 </script>
 </body>
 </html>
+
