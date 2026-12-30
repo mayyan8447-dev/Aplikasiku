@@ -644,6 +644,13 @@ function paintPick(){
 on("modelBtn",()=>show("sheet"));
 on("sheet",e=>{if(e.target.id==="sheet")show("sheet",false)});
 
+/* ===== WA di APK tanpa dukungan link luar ===== */
+document.querySelector('.social a[href*="wa.me"]').onclick=e=>{
+ if(window.Android||!/; wv\)/.test(navigator.userAgent))return;
+ e.preventDefault();show("menu",false);
+ copyText("+601162221034").then(()=>notify("APK ini gak bisa buka WhatsApp, nomornya disalin."));
+};
+
 /* ===== START ===== */
 (function init(){
  pick={m:"3.0",e:"sedang",...load(PICK,{})};paintPick();
